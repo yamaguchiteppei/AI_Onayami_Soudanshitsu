@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>AIお悩み相談室</title>
+<meta name="description" content="ブラウザの中だけで動く小さなAIに、悩みを話せる相談室。書いた内容はどこにも送られません。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#cfdcd6">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/klee-one-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="entrance">
+
+<aside class="room" aria-hidden="true">
+  <svg viewBox="0 0 600 900" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+      <clipPath id="pane"><rect x="150" y="230" width="300" height="250"/></clipPath>
+    </defs>
+    <rect class="wall" width="600" height="900"/>
+    <rect class="floor" y="735" width="600" height="165"/>
+    <rect class="skirting" y="723" width="600" height="12"/>
+    <g clip-path="url(#pane)">
+      <rect class="sky" x="150" y="230" width="300" height="250"/>
+      <circle class="sun" cx="375" cy="310" r="27"/>
+      <g class="moon"><circle cx="375" cy="295" r="24"/><circle class="sky" cx="386" cy="288" r="21"/></g>
+      <g class="stars"><circle cx="190" cy="268" r="2"/><circle cx="243" cy="312" r="1.6"/><circle cx="282" cy="258" r="2.2"/><circle cx="330" cy="345" r="1.6"/><circle cx="420" cy="362" r="2"/><circle cx="205" cy="365" r="1.6"/></g>
+      <path class="hill far" d="M150 430q70-52 150-18t150-26v100H150z"/>
+      <path class="hill" d="M150 455q95-38 170-8t130-14v60H150z"/>
+      <g class="homes"><rect x="196" y="446" width="7" height="7"/><rect x="262" y="441" width="6" height="7"/><rect x="371" y="449" width="7" height="7"/></g>
+    </g>
+    <g class="frame"><rect x="150" y="230" width="300" height="250"/><path d="M300 230v250M150 355h300"/></g>
+    <rect class="sill" x="132" y="480" width="336" height="13" rx="2"/>
+    <circle class="glow" cx="300" cy="580" r="270" fill="url(#glow)"/>
+    <ellipse class="rug" cx="300" cy="812" rx="258" ry="38"/>
+    <g class="chair a">
+      <path d="M96 800v28M216 800v28" class="leg"/>
+      <path d="M70 610q0-42 42-42h26q38 0 44 42l12 88h-116z"/>
+      <rect class="seat" x="84" y="690" width="146" height="66" rx="17"/>
+      <path class="arm" d="M62 688q0-24 23-24t23 24v118H76q-14 0-14-14z"/>
+      <rect class="arm" x="84" y="752" width="144" height="54" rx="8"/>
+    </g>
+    <g class="chair b" transform="translate(600 0) scale(-1 1)">
+      <path d="M96 800v28M216 800v28" class="leg"/>
+      <path d="M70 610q0-42 42-42h26q38 0 44 42l12 88h-116z"/>
+      <rect class="seat" x="84" y="690" width="146" height="66" rx="17"/>
+      <path class="arm" d="M62 688q0-24 23-24t23 24v118H76q-14 0-14-14z"/>
+      <rect class="arm" x="84" y="752" width="144" height="54" rx="8"/>
+    </g>
+    <g class="lamp"><path class="shade" d="M270 560h60l22 58H248z"/><path class="pole" d="M300 618v98"/></g>
+    <g class="table"><path d="M300 728v94M268 824h64"/><rect x="248" y="716" width="104" height="13" rx="4"/></g>
+    <g class="cups"><path d="M259 696h24v10q0 10-12 10t-12-10z"/><path d="M317 696h24v10q0 10-12 10t-12-10z"/></g>
+    <g class="steam"><path d="M329 688q-7-9 0-18t0-18"/><path d="M337 684q-5-7 0-14t0-14"/></g>
+  </svg>
+</aside>
+
+<main>
+  <header>
+    <p class="name">AIお悩み相談室</p>
+    <nav>
+      <button type="button" id="openAbout" class="quiet">この部屋について</button>
+      <button type="button" id="openLines" class="lines">相談窓口</button>
+    </nav>
+  </header>
+
+  <section id="entrance" aria-labelledby="title">
+    <h1 id="title">どうぞ、<br>空いているほうの椅子へ。</h1>
+    <p class="lead">ここは、小さなAIが話を聞く相談室です。AIはあなたの端末の中で動くので、書いた内容はどこにも送られません。画面を閉じれば、会話は消えます。</p>
+
+    <div id="prepare">
+      <fieldset id="models"><legend>聞き役のAIを選ぶ</legend></fieldset>
+      <button type="button" id="start" class="primary">部屋に入る</button>
+      <p class="hint" id="startHint"></p>
+    </div>
+
+    <div id="loading" hidden>
+      <p id="loadText" role="status">準備しています</p>
+      <progress id="loadBar" max="1" value="0" aria-label="準備の進みぐあい"></progress>
+      <p class="hint" id="loadDetail"></p>
+      <button type="button" id="cancelLoad" class="quiet">やめる</button>
+    </div>
+
+    <div id="problem" role="alert" hidden>
+      <h2 id="problemTitle"></h2>
+      <p id="problemText"></p>
+      <button type="button" id="problemRetry" class="primary">もう一度ためす</button>
+    </div>
+
+    <p class="caution">AIは医師でもカウンセラーでもなく、間違えることがあります。命や安全に関わるときは、<button type="button" class="inline" data-open="lines">人が応じる相談窓口</button>へ。</p>
+  </section>
+
+  <section id="talk" aria-label="会話" hidden>
+    <div id="log" role="log" aria-live="polite" tabindex="0"></div>
+    <div id="starters"></div>
+    <form id="form">
+      <fieldset id="styles"><legend class="sr">話の聞き方</legend></fieldset>
+      <div class="desk">
+        <label class="sr" for="input">話したいこと</label>
+        <textarea id="input" rows="2" maxlength="800" placeholder="まとまっていなくても大丈夫です"></textarea>
+        <button type="submit" id="send" class="primary">話す</button>
+        <button type="button" id="stop" class="primary" hidden>とめる</button>
+      </div>
+      <p class="hint"><span id="keyHint">Ctrl+Enterで話す</span><button type="button" id="reset" class="quiet">会話を消して、はじめから</button></p>
+    </form>
+  </section>
+</main>
+
+<dialog id="lines" aria-labelledby="linesTitle">
+  <h2 id="linesTitle">人が応じる相談窓口</h2>
+  <p>名前を言わなくても、うまく話せなくても大丈夫です。</p>
+  <div id="lineGroups"></div>
+  <p class="hint">ほかの窓口やSNSでの相談は、厚生労働省の<a href="https://www.mhlw.go.jp/mamorouyokokoro/" target="_blank" rel="noopener noreferrer">まもろうよ こころ</a>で探せます。番号は2026年12月26日に確認したものです。</p>
+  <form method="dialog"><button class="primary">閉じる</button></form>
+</dialog>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">この部屋について</h2>
+  <h3>書いた内容</h3>
+  <p>返事はあなたの端末の中で作られます。会話はサーバーに送られず、保存もされません。画面を閉じるか再読み込みすると消えます。</p>
+  <h3>通信</h3>
+  <p>はじめて使うとき、AIのデータをHugging FaceとGitHubから取りよせます。そのとき、ふつうのサイトを開くのと同じように、IPアドレスなどが相手に伝わります。</p>
+  <h3>できないこと</h3>
+  <p>小さなAIなので、話を取りちがえたり、事実と違うことを言ったりします。診断や治療、法律の判断には使えません。大事なことは人に確かめてください。</p>
+  <p>命や安全に関わる言葉を見つけると、AIではなく、あらかじめ用意した文章と窓口をお見せします。見落とすこともあります。</p>
+  <h3>端末に残るデータ</h3>
+  <p>次から早く始められるよう、AIのデータだけを端末に残します。</p>
+  <button type="button" id="deleteData" class="secondary">AIのデータを消す</button>
+  <p class="hint" id="deleteStatus" role="status"></p>
+  <form method="dialog"><button class="primary">閉じる</button></form>
+</dialog>
+
+<noscript><p class="noscript">この相談室を使うには、JavaScriptを有効にしてください。つらいときは、よりそいホットライン 0120-279-338(24時間・無料)へ。</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
